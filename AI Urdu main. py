@@ -1,0 +1,87 @@
+// server.js
+
+import express from "express";
+import cors from "cors";
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+const knowledgeBase = {
+  "سورج": "سورج کے مرکز میں نیوکلیئر فیوژن ہوتا ہے جس سے توانائی پیدا ہوتی ہے۔",
+  "زمین": "زمین سورج کے گرد تقریباً 365 دن میں ایک چکر مکمل کرتی ہے۔",
+  "پانی": "پانی دو ہائیڈروجن اور ایک آکسیجن ایٹم سے مل کر بنتا ہے۔"
+};
+
+function generateQuiz(topic) {
+  return [
+    {
+      question: `${topic} کے بارے میں ایک اہم حقیقت کیا ہے؟`,
+      options: ["آپشن A", "آپشن B", "آپشن C", "آپشن D"],
+      answer: "آپشن A"
+    }
+  ];
+}
+
+app.get("/", (req, res) => {
+  res.json({
+    project: "Urdu AI StudyMate",
+    status: "Running"
+  });
+});
+
+app.post("/chat", async (req, res) => {
+  const { message } = req.body;
+
+  let reply =
+    "معذرت، میرے پاس اس سوال کا مخصوص جواب موجود نہیں ہے۔";
+
+  Object.keys(knowledgeBase).forEach((key) => {
+    if (message.includes(key)) {
+      reply = knowledgeBase[key];
+    }
+  });
+
+  res.json({
+    success: true,
+    response: reply
+  });
+});
+
+app.post("/summarize", (req, res) => {
+  const { text } = req.body;
+
+  const summary =
+    text.length > 200
+      ? text.substring(0, 200) + "..."
+      : text;
+
+  res.json({
+    success: true,
+    summary
+  });
+});
+
+app.post("/translate", (req, res) => {
+  const { text } = req.body;
+
+  res.json({
+    success: true,
+    urdu: text,
+    english: "Translation Output"
+  });
+});
+
+app.post("/quiz", (req, res) => {
+  const { topic } = req.body;
+
+  res.json({
+    success: true,
+    quiz: generateQuiz(topic)
+  });
+});
+
+app.listen(5000, () => {
+  console.log("Urdu AI StudyMate running on port 5000");
+});
